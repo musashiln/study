@@ -36,7 +36,7 @@ int load_contacts(Contact contacts[], int capacity,
 
     FILE *fp = fopen(path, "r");
     if (fp == NULL) {
-        return errno == ENOENT;
+        return 0;
     }
 
     char line[128];

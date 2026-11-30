@@ -1,0 +1,4 @@
+li ming	90
+lili	33
+alice	85
+bob	92
