@@ -20,6 +20,17 @@
           "ignoreFailures": true
         }
       ]
+    },
+    {
+      "name": "调试成绩管理",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/.build/score-debug/score_debug.exe",
+      "cwd": "${workspaceFolder}/.build/score-debug",
+      "preLaunchTask": "编译成绩管理",
+      "MIMode": "gdb",
+      "miDebuggerPath": "D:/Develop/tools/Compiler/c/mingw64/bin/gdb.exe",
+      "externalConsole": true
     }
   ]
 }

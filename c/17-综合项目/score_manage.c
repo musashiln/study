@@ -3,19 +3,52 @@
 #include <stdlib.h>
 #include <errno.h>
 #include "score.h"
+#include <assert.h>
 
 int read_choice(int *result);
 int read_line(char buffer[], int capacity);
 int save_scores(const Student students[], int count, const char *filename);
 int load_scores(Student students[], int capacity, int *count, const char *path);
 int read_score(int *result);
+int count_passed(Student students[], int count);
+int count_in_range(const Student students[], int count, int low, int high);
+void test_top_bottom(void);
+
+
+void test_avg_score(void);
+void test_count_in_range(void);
+
+int count_in_range(const Student students[], int count, int low, int high) {
+    if (count == 0 || low > high) {
+        return 0;
+    }
+    int count_range = 0;
+    for (int i = 0; i < count; i++) {
+        if (students[i].score >= low && students[i].score <= high) {
+            count_range++;
+        }
+    }
+    return count_range;
+}
+
+int count_passed(Student students[], int count) {
+    if (count == 0) {
+        return 0;
+    }
+    int count_passed = 0;
+    for (int i = 0; i < count; i++) {
+        if (students[i].score >= 60 && students[i].score <= 100) {
+            count_passed++;
+        }
+    }
+    return count_passed;
+}
 
 
 int read_score(int *result) {
     char *end;
     char score_text[32];
 
-    printf("输入成绩：");
     int read_result = read_line(score_text, sizeof score_text);
 
     if (read_result == 0) {
@@ -174,7 +207,7 @@ int read_choice(int *result) {
             char *end;
             long choice = strtol(line, &end, 10);
         
-            if (end == line || *end != '\0' || choice < 1 || choice > 6) {
+            if (end == line || *end != '\0' || choice < 1 || choice > 8) {
                 printf("输入无效\n");
             } else {
                 // printf("%ld\n", choice);
@@ -186,12 +219,81 @@ int read_choice(int *result) {
     return 1;
 }
 
+void test_count_in_range(void)
+{
+    Student students[] = {
+        {"A", 59},
+        {"B", 60},
+        {"C", 75},
+        {"D", 89},
+        {"E", 90}
+    };
+
+    int count = (int)(sizeof students / sizeof students[0]);
+
+    assert(count_in_range(students, count, 60, 89) == 3);
+    assert(count_in_range(students, count, 60, 60) == 1);
+    assert(count_in_range(students, count, 89, 60) == 0);
+    assert(count_in_range(students, 0, 60, 89) == 0);
+    assert(count_in_range(students, count, 59, 90) == 5);
+
+    printf("count_in_range 测试通过\n");
+}
+
+void test_avg_score(void)
+{
+    Student students[] = {
+        {"A", 60},
+        {"B", 80},
+        {"C", 100}
+    };
+
+    double result = 0.0;
+    int count = (int)(sizeof students / sizeof students[0]);
+
+    assert(avg_score(students, count, &result) == 1);
+    assert(result == 80.0);
+
+    result = 123.0;
+    assert(avg_score(students, 0, &result) == 0);
+    assert(result == 123.0);
+
+    result = 0.0;
+    assert(avg_score(students, 1, &result) == 1);
+    assert(result == 60.0);
+
+    printf("avg_score 测试通过\n");
+}
+
+void test_top_bottom(void)
+{
+    Student students[] = {
+        {"Alice", 85},
+        {"Bob", 92},
+        {"Carol", 67},
+        {"David", 92}
+    };
+
+    int count = (int)(sizeof students / sizeof students[0]);
+
+    assert(find_top_student(students, count) == 1);
+    assert(find_bottom_student(students, count) == 2);
+
+    assert(find_top_student(students, 0) == -1);
+    assert(find_bottom_student(students, 0) == -1);
+
+    printf("top/bottom 测试通过\n");
+}
 
 int main(void) {
 
     Student students[4];
     int count = 0;
     int capacity = (int)(sizeof(students) / sizeof(students[0]));
+
+    test_count_in_range();
+    test_avg_score();
+    test_top_bottom();
 
     int is_load = load_scores(students, capacity, &count, "./score.txt");
     if (is_load == 1) {
@@ -209,7 +311,9 @@ int main(void) {
         puts("3. 查询");
         puts("4. 修改");
         puts("5. 删除");
-        puts("6. 退出");
+        puts("6. 及格人数统计");
+        puts("7. 统计指定区间");
+        puts("8. 退出");
 
         int selected;
         if (!read_choice(&selected)) {
@@ -278,6 +382,8 @@ int main(void) {
 
             int result = 0;
             int score = 0;
+
+            printf("输入成绩：\n");
             int is_read_score = read_score(&result);
             if (is_read_score == 1) {
                 score = (int)result;
@@ -335,6 +441,7 @@ int main(void) {
 
             int result = 0;
             int score = 0;
+            printf("输入成绩：\n");
             int is_read_score = read_score(&result);
             if (is_read_score == 1) {
                 score = (int)result;
@@ -370,6 +477,36 @@ int main(void) {
                 printf("删除成功\n");
             }
         } else if (selected == 6) {
+            int count_result = count_passed(students, count);
+            printf("及格人数是：%d\n", count_result); 
+        } else if (selected == 7) {
+            int result = 0;
+            int low = 0;
+            printf("输入最低成绩：\n");
+            int is_read_score = read_score(&result);
+            if (is_read_score == 1) {
+                low = (int)result;
+            } else if (is_read_score == 0) {
+                break;
+            } else if (is_read_score == -1)  {
+                continue;
+            }
+
+            result = 0;
+            int high = 0;
+            printf("输入最高成绩：\n");
+            is_read_score = read_score(&result);
+            if (is_read_score == 1) {
+                high = (int)result;
+            } else if (is_read_score == 0) {
+                break;
+            } else if (is_read_score == -1)  {
+                continue;
+            }
+
+            int count_result = count_in_range(students, count, low, high);
+            printf("区间内人数是：%d\n", count_result); 
+        } else if (selected == 8) {
             int is_saved = save_scores(students, count, "./score.txt");
             if (is_saved) {
                 printf("保存成功\n");
@@ -383,86 +520,4 @@ int main(void) {
 
     }
 
-
-    
-
-    // char name[32] = "li ming";
-    // int score = 85;
-
-    // int is_added = add_score(students, &count, capacity, name, score);
-    // if (is_added) {
-    //     printf("人数：%d\n", count);
-    // }
-
-    // score = 90;
-    // is_added = add_score(students, &count, capacity, name, score);
-    // if (is_added) {
-    //     printf("人数：%d\n", count);
-    // }
-
-    // score = 90;
-    // is_added = add_score(students, &count, capacity, name, score);
-    // if (is_added) {
-    //     printf("人数：%d\n", count);
-    // }
-
-    // score = 60;
-    // is_added = add_score(students, &count, capacity, name, score);
-    // if (is_added) {
-    //     printf("人数：%d\n", count);
-    // }
-
-    // char target[32] = "li ming";
-    // int index = find_by_name(students, count, target);
-    // if (index != -1) {
-    //     printf("找到：姓名 %s，成绩 %d\n", students[index].name, students[index].score);
-    // } else {
-    //     printf("没找到\n");
-    // }
-
-    // int is_modify = modify_by_name(students, count, target, 90);
-    // if (is_modify) {
-    //     printf("修改成功\n");
-    //     int index_modify = find_by_name(students, count, target);
-    //     printf("修改后：姓名 %s，成绩 %d\n", students[index_modify].name, students[index_modify].score);
-    // } else {
-    //     printf("修改失败\n");
-    // }
-
-    // double result = 0;
-    // int is_avg = avg_score(students, count, &result);
-    // if (is_avg) {
-    //     printf("平均分：%lf\n", result);
-    // } else {
-    //     printf("人数为0\n");
-    // }
-
-    // is_avg = avg_score(students, count, &result);
-    // if (is_avg) {
-    //     printf("平均分：%lf\n", result);
-    // } else {
-    //     printf("人数为0\n");
-    // }
-
-    // int top_index = find_top_student(students, count);
-    // if (top_index != -1) {
-    //     printf("最高分下标是%d\n", top_index);
-    // } else {
-    //     printf("人数为0\n");
-    // }
-
-    // int bottom_index = find_bottom_student(students, count);
-    // if (bottom_index!= -1) {
-    //     printf("最低分下标是%d\n", bottom_index);
-    // } else {
-    //     printf("人数为0\n");
-    // }
-
-    // sort_by_score(students, count);
-    // for (int i = 0; i < count; i++) {
-    //     printf("成绩：%d\n", students[i].score);
-    // }
-
-
-    // return 0;
 }

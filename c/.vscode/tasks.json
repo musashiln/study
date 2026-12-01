@@ -24,6 +24,43 @@
         "kind": "build",
         "isDefault": true
       }
+    },
+    {
+      "label": "准备成绩管理构建目录",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "New-Item -ItemType Directory -Force -Path .build/score-debug -ErrorAction Stop | Out-Null"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": { "reveal": "silent" },
+      "problemMatcher": []
+    },
+    {
+      "label": "编译成绩管理",
+      "type": "process",
+      "command": "D:/Develop/tools/Compiler/c/mingw64/bin/gcc.exe",
+      "args": [
+        "-std=c17",
+        "-g",
+        "-O0",
+        "-finput-charset=UTF-8",
+        "-fexec-charset=GBK",
+        "score_manage.c",
+        "score.c",
+        "-o",
+        "${workspaceFolder}/.build/score-debug/score_debug.exe"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/17-综合项目"
+      },
+      "dependsOn": "准备成绩管理构建目录",
+      "problemMatcher": ["$gcc"],
+      "group": "build"
     }
   ]
 }
