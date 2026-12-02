@@ -12,11 +12,13 @@ int load_scores(Student students[], int capacity, int *count, const char *path);
 int read_score(int *result);
 int count_passed(Student students[], int count);
 int count_in_range(const Student students[], int count, int low, int high);
+
 void test_top_bottom(void);
-
-
 void test_avg_score(void);
 void test_count_in_range(void);
+void test_add_score(void);
+void test_remove_by_name(void);
+void test_read_load_scores(void);
 
 int count_in_range(const Student students[], int count, int low, int high) {
     if (count == 0 || low > high) {
@@ -285,15 +287,103 @@ void test_top_bottom(void)
     printf("top/bottom 测试通过\n");
 }
 
-int main(void) {
+void test_add_score(void) {
+
+    Student students[2] = {{"Alice", 85}};
+    int count = 1;
+    
+    int ok = add_score(students, &count, 2, "", 70);
+    assert(ok == 0);
+    assert(count == 1);
+    assert(strcmp(students[0].name, "Alice") == 0);
+    assert(students[0].score == 85);
+
+    ok = add_score(students, &count, 2, "Bob", 101);
+    assert(ok == 0);
+    assert(count == 1);
+    assert(strcmp(students[0].name, "Alice") == 0);
+    assert(students[0].score == 85);
+
+    ok = add_score(students, &count, 2, "Bob", 100);
+    assert(ok == 1);
+    assert(count == 2);
+    assert(strcmp(students[1].name, "Bob") == 0);
+    assert(students[1].score == 100);
+
+    ok = add_score(students, &count, 2, "Carol", 90);
+    assert(ok == 0);
+    assert(count == 2);
+    assert(strcmp(students[0].name, "Alice") == 0);
+    assert(students[0].score == 85);
+    assert(strcmp(students[1].name, "Bob") == 0);
+    assert(students[1].score == 100);
+
+    printf("add_score 测试通过\n");
+}
+
+void test_remove_by_name(void) {
+    Student students[3] = {{"Alice", 85}, {"Bob", 70}, {"Carol", 93}};
+    int count = 3;
+
+    int result = remove_by_name(students, &count, "Bob");
+    assert(result == 1);
+    assert(count == 2);
+    assert(strcmp(students[0].name, "Alice") == 0);
+    assert(students[0].score == 85);
+    assert(strcmp(students[1].name, "Carol") == 0);
+    assert(students[1].score == 93);
+
+    result = remove_by_name(students, &count, "Bob");
+    assert(result == 0);
+    assert(count == 2);
+    assert(strcmp(students[0].name, "Alice") == 0);
+    assert(students[0].score == 85);
+    assert(strcmp(students[1].name, "Carol") == 0);
+    assert(students[1].score == 93);
+
+    printf("remove_by_name 测试通过\n");
+}
+
+void test_read_load_scores(void) {
+    Student students[2] = {{"Alice", 85}, {"Bob", 70}};
+    int count = 2;
+
+    int result = save_scores(students, count, "test.txt");
+    assert(result == 1);
+
+    Student temp[2];
+    int loaded_count = 0;
+    result = load_scores(temp, 2, &loaded_count, "test.txt");
+    assert(result == 1);
+    assert(loaded_count == 2);
+    assert(strcmp(temp[0].name, "Alice") == 0);
+    assert(temp[0].score == 85);
+    assert(strcmp(temp[1].name, "Bob") == 0);
+    assert(temp[1].score == 70);
+
+    printf("read_load_scores 测试通过\n");
+}
+
+void run_tests(void) {
+
+    test_count_in_range();
+    test_avg_score();
+    test_top_bottom();
+    test_add_score();
+    test_remove_by_name();
+    test_read_load_scores();
+}
+
+int main(int argc, char *argv[]) {
 
     Student students[4];
     int count = 0;
     int capacity = (int)(sizeof(students) / sizeof(students[0]));
 
-    test_count_in_range();
-    test_avg_score();
-    test_top_bottom();
+    if (argc == 2 && strcmp(argv[1], "--test") == 0) {
+        run_tests();
+        return 0;
+    }
 
     int is_load = load_scores(students, capacity, &count, "./score.txt");
     if (is_load == 1) {

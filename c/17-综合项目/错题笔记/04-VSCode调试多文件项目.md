@@ -59,3 +59,20 @@ gcc -std=c17 -g -O0 -finput-charset=UTF-8 -fexec-charset=GBK score_manage.c scor
 **解决：** 按第 1 节重新编译，把 `score_debug.exe` 输出到不含中文的 `.build/score-debug`；再按第 2 节同时更新 `program`（可执行文件）和 `cwd`（运行目录）。如果工作区的上级路径也含中文，这两项就要用不含中文的绝对路径。源码不用搬，断点仍打在原来的 `score.c` 上。
 
 **留意成绩文件：** `./score.txt` 跟着 `cwd` 走。现在调试时读写的是 `.build/score-debug` 里的文件，原项目目录里的成绩文件不会被覆盖。
+
+## 5. 用 `--test` 只运行测试
+
+**PowerShell：** 修改源码后，先在 VS Code 的“终端 → 运行任务”中选择“编译成绩管理”，然后执行：
+
+```powershell
+cd 'D:/Code/study/c/.build/score-debug'
+.\score_debug.exe --test
+```
+
+`--test` 是传给程序的参数：此时 `argc == 2`，`argv[1]` 是 `"--test"`。程序运行六组测试后退出，不显示菜单。想使用菜单，在同一目录运行 `.\score_debug.exe` 即可。
+
+如果终端在工作区根目录，也可以运行 `.\.build\score-debug\score_debug.exe --test`。这种写法不会切换工作目录，测试文件 `test.txt` 会写到工作区根目录；先 `cd` 的写法则与 F5 使用相同的工作目录。
+
+**VS Code：** 在 `.vscode/launch.json` 的 `configurations` 数组中复制整项“调试成绩管理”，两项之间用逗号隔开。把副本的 `name` 改为 `调试成绩管理测试`，并在 `name` 下一行添加 `"args": ["--test"],`。保留原有的 `program`、`cwd`、`preLaunchTask` 和 GDB 设置。
+
+在“运行和调试”下拉框中选“调试成绩管理测试”：按 **F5** 可以打断点跑测试，按 **Ctrl+F5** 直接跑测试。要打开成绩菜单，选回“调试成绩管理”。
