@@ -93,6 +93,7 @@ int load_scores(Student students[], int capacity, int *count, const char *path) 
         if (newline != NULL) {
             *newline = '\0';
         } else if (!feof(fp)) {
+            // 如果没找到换行，但 feof(fp) 为真，说明这次读取已经碰到文件结尾，可以继续解析这条没有换行的最后一行
             ok = -1;
             break;
         }
